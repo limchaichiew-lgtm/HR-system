@@ -7,7 +7,7 @@ export default async function AttendancePage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: driver } = await supabase.from('drivers').select('id').eq('phone_number', user.phone ?? '').single()
+  const { data: driver } = await supabase.from('drivers').select('id').eq('email', user.email ?? '').single()
   const monthStart = startOfMonth(new Date())
   const monthEnd = endOfMonth(new Date())
 

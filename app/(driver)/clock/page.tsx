@@ -34,7 +34,7 @@ export default function ClockPage() {
     async function load() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/login'); return }
-      const { data: driver } = await supabase.from('drivers').select('id').eq('phone_number', user.phone ?? '').single()
+      const { data: driver } = await supabase.from('drivers').select('id').eq('email', user.email ?? '').single()
       if (!driver) { setError('Driver account not found. Contact your manager.'); setLoading(false); return }
       setDriverId(driver.id)
       const today = format(new Date(), 'yyyy-MM-dd')

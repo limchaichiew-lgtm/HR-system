@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Plus } from 'lucide-react'
 
@@ -10,6 +9,7 @@ export default function AddDriverButton() {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
   const [salary, setSalary] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -17,16 +17,22 @@ export default function AddDriverButton() {
   async function save() {
     setLoading(true)
     setError('')
-    const supabase = createClient()
     const formatted = phone.startsWith('+') ? phone : `+60${phone.replace(/^0/, '')}`
-    const { error: err } = await supabase.from('drivers').insert({
-      name: name.trim(),
-      phone_number: formatted,
-      monthly_salary: parseFloat(salary),
-      is_active: true,
+    const res = await fetch('/api/drivers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name.trim(),
+        phone_number: formatted,
+        email: email.trim().toLowerCase(),
+        monthly_salary: parseFloat(salary),
+      }),
     })
-    if (err) { setError(err.message) } else {
-      setOpen(false); setName(''); setPhone(''); setSalary('')
+    const json = await res.json()
+    if (!res.ok) {
+      setError(json.error ?? 'Something went wrong')
+    } else {
+      setOpen(false); setName(''); setPhone(''); setEmail(''); setSalary('')
       router.refresh()
     }
     setLoading(false)
@@ -41,11 +47,17 @@ export default function AddDriverButton() {
       {open && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
           <div className="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
-            <h3 className="font-semibold text-gray-900 mb-4">Add New Driver</h3>
+            <h3 className="font-semibold text-gray-900 mb-1">Add New Driver</h3>
+            <p className="text-xs text-gray-500 mb-4">A password setup email will be sent to the driver automatically.</p>
             <div className="space-y-3">
               <div>
                 <label className="text-xs font-medium text-gray-600">Full Name</label>
                 <input value={name} onChange={e => setName(e.target.value)} placeholder="Ahmad bin Ali"
+                  className="w-full mt-1 border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-600">Email (for login)</label>
+                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="ahmad@example.com"
                   className="w-full mt-1 border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
               <div>
@@ -65,7 +77,7 @@ export default function AddDriverButton() {
             </div>
             <div className="flex gap-2 mt-4">
               <button onClick={() => setOpen(false)} className="flex-1 border border-gray-300 text-gray-700 rounded-xl py-2.5 text-sm font-medium">Cancel</button>
-              <button onClick={save} disabled={loading || !name || !phone || !salary}
+              <button onClick={save} disabled={loading || !name || !phone || !email || !salary}
                 className="flex-1 bg-gray-900 text-white rounded-xl py-2.5 text-sm font-medium disabled:opacity-50">
                 {loading ? 'Saving...' : 'Add Driver'}
               </button>

@@ -15,7 +15,7 @@ export default async function AllowancesPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: driver } = await supabase.from('drivers').select('id').eq('phone_number', user.phone ?? '').single()
+  const { data: driver } = await supabase.from('drivers').select('id').eq('email', user.email ?? '').single()
   const { data: allowances } = await supabase
     .from('allowances')
     .select('*')

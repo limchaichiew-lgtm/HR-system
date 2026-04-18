@@ -13,7 +13,7 @@ export default async function DriverHome() {
   const { data: driver } = await supabase
     .from('drivers')
     .select('*')
-    .eq('phone_number', user.phone ?? '')
+    .eq('email', user.email ?? '')
     .single()
 
   const today = format(new Date(), 'yyyy-MM-dd')

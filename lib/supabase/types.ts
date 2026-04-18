@@ -15,6 +15,7 @@ export interface Database {
           id: string
           name: string
           phone_number: string
+          email: string
           monthly_salary: number
           is_active: boolean
           created_at: string
@@ -23,6 +24,7 @@ export interface Database {
           id?: string
           name: string
           phone_number: string
+          email: string
           monthly_salary: number
           is_active?: boolean
           created_at?: string
@@ -30,6 +32,7 @@ export interface Database {
         Update: {
           name?: string
           phone_number?: string
+          email?: string
           monthly_salary?: number
           is_active?: boolean
         }

@@ -33,7 +33,7 @@ export default function NewAllowancePage() {
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Not logged in')
-      const { data: driver } = await supabase.from('drivers').select('id').eq('phone_number', user.phone ?? '').single()
+      const { data: driver } = await supabase.from('drivers').select('id').eq('email', user.email ?? '').single()
       if (!driver) throw new Error('Driver account not found')
 
       let receiptUrl: string | null = null
